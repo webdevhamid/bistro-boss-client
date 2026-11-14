@@ -165,7 +165,7 @@ const AddItems = () => {
             </fieldset>
             {/* Submit Button */}
             <button
-              className="btn btn-neutral shadow-none bg-secondary-500 w-fit lg:col-span-2 text-white border-0"
+              className="btn btn-neutral shadow-none bg-theme w-fit lg:col-span-2 text-white border-0"
               type="submit"
             >
               <span>Add Item</span>

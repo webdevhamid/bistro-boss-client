@@ -56,7 +56,7 @@ const UpdateItem = () => {
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
+      confirmButtonText: "Yes, update it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
         // Image upload to ImgBB and then get an URL
@@ -207,7 +207,7 @@ const UpdateItem = () => {
             </fieldset>
             {/* Submit Button */}
             <button
-              className="btn btn-neutral shadow-none bg-linear-to-r/srgb from-yellow-700 to-secondary-500 w-fit lg:col-span-2 text-white border-0"
+              className="btn btn-neutral shadow-none bg-linear-to-r/srgb from-yellow-700 to-primary w-fit lg:col-span-2 text-white border-0"
               type="submit"
             >
               <span>Update Recipe Details</span>

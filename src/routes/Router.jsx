@@ -24,6 +24,8 @@ import ManageBookings from "../pages/Dashboard/ManageBookings/ManageBookings";
 import AdminRoute from "./AdminRoute";
 import { axiosPublicInstance } from "../hooks/useAxiosPublic";
 import UpdateItem from "./../pages/Dashboard/UpdateItem/UpdateItem";
+import Payment from "../pages/Dashboard/Payment/Payment";
+import ManageOrders from "../pages/Dashboard/ManageOrders/ManageOrders";
 
 const DashboardRoute = () => {
   return (
@@ -89,6 +91,12 @@ const router = createBrowserRouter([
         Component: MyBookings,
       },
       {
+        path: "payment",
+        Component: Payment,
+        // Component: StripeHostedPayment,
+      },
+
+      {
         // element: (
         //   <AdminRoute>
         //     <AllUsers />
@@ -96,6 +104,10 @@ const router = createBrowserRouter([
         // ),
         Component: AdminRoute,
         children: [
+          {
+            path: "adminHome",
+            Component: AdminHome,
+          },
           {
             // index: true,
             path: "allUsers",
@@ -110,6 +122,10 @@ const router = createBrowserRouter([
             Component: ManageItems,
           },
           {
+            path: "manageOrders",
+            Component: ManageOrders,
+          },
+          {
             path: "updateItem/:itemId",
             Component: UpdateItem,
             loader: async ({ params }) => {
@@ -120,10 +136,6 @@ const router = createBrowserRouter([
           {
             path: "addItems",
             Component: AddItems,
-          },
-          {
-            path: "adminHome",
-            Component: AdminHome,
           },
         ],
       },

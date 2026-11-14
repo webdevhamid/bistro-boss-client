@@ -58,7 +58,7 @@ const ManageItems = () => {
         <div className="overflow-x-auto rounded-box border-base-content/5 bg-base-100 mt-5">
           <table className="table table-zebra">
             {/* head */}
-            <thead className="bg-secondary-500 text-white">
+            <thead className="bg-theme text-white">
               <tr>
                 <th></th>
                 <th>Item Image</th>
@@ -87,7 +87,7 @@ const ManageItems = () => {
                     <Link
                       to={`/dashboard/updateItem/${item?._id}`}
                       onClick={() => handleUpdateItem(item?._id)}
-                      className="btn bg-secondary-500 text-white"
+                      className="btn bg-theme text-white"
                     >
                       <FaRegEdit className="text-xl" />
                     </Link>

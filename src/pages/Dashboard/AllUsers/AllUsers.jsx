@@ -84,7 +84,7 @@ const AllUsers = () => {
         <div className="overflow-x-auto rounded-box border-base-content/5 bg-base-100 mt-5">
           <table className="table table-zebra">
             {/* head */}
-            <thead className="bg-secondary-500 text-white">
+            <thead className="bg-theme text-white">
               <tr>
                 <th></th>
                 <th>Name</th>
@@ -111,7 +111,7 @@ const AllUsers = () => {
                       <div className="tooltip" data-tip="Make Admin">
                         <button
                           onClick={() => handleMakeAdmin(user._id)}
-                          className="btn bg-secondary-500 inline-flex items-center justify-center p-3 hover:bg-red-600 transition"
+                          className="btn bg-theme inline-flex items-center justify-center p-3 hover:bg-red-600 transition"
                         >
                           <FaUsers className="text-white text-xl" />
                         </button>

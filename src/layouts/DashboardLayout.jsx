@@ -20,14 +20,13 @@ import { ImSpoonKnife } from "react-icons/im";
 import useAdmin from "../hooks/useAdmin";
 import { FiLogOut } from "react-icons/fi";
 import useAuth from "../hooks/useAuth";
+import Spinner from "../components/Spinner/Spinner";
 
 const DashboardLayout = () => {
   const [cart] = useCart();
   const { logoutUser } = useAuth();
   const navigate = useNavigate();
-  // get isAdmin value
-  // let isAdmin = true;
-  const [isAdmin] = useAdmin();
+  const [isAdmin, isAdminLoading] = useAdmin();
 
   // Handle Logout
   const handleLogout = () => {
@@ -39,10 +38,11 @@ const DashboardLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Dashboard Left sidebar */}
-      <div className="w-64 bg-secondary-500 min-h-screen pt-20">
+      <div className="w-64 bg-theme min-h-screen pt-20">
         {/* Dashboard navigation list */}
         <ul className="flex flex-col items-start gap-6 pl-5 uppercase font-semibold dashboard-navbar">
-          {/* Render navigation list based on "Admin Role" */}
+          {/* Render navigation bar based on the "Admin Role" */}
+          {isAdminLoading && <Spinner />}
           {isAdmin ? (
             <>
               <li>
@@ -76,6 +76,17 @@ const DashboardLayout = () => {
                     <FaList className="text-2xl" />
                   </span>
                   <span>Manage Items</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/dashboard/manageOrders"
+                  className="flex items-center gap-2 text-md hover:text-white bg-transparent transition"
+                >
+                  <span>
+                    <FaList className="text-2xl" />
+                  </span>
+                  <span>Manage Orders</span>
                 </NavLink>
               </li>
               <li>
@@ -176,7 +187,8 @@ const DashboardLayout = () => {
           <div className="w-56">
             <div className="divider before:h-px! after:h-px! before:bg-white after:bg-white"></div>
           </div>
-          {/* Bottom Navigation */}
+
+          {/* Bottom Navigation bar*/}
           <li>
             <NavLink
               to="/"

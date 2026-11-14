@@ -4,6 +4,7 @@ import SectionTitle from "./../../../components/SectionTitle/SectionTitle";
 import { FaTrashAlt } from "react-icons/fa";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import Swal from "sweetalert2";
+import { Link } from "react-router";
 
 const Cart = () => {
   const [cart, refetch] = useCart();
@@ -50,14 +51,23 @@ const Cart = () => {
           <h1 className="text-2xl uppercase">
             Total Price: <span className="font-semibold">${totalPrice}</span>
           </h1>
-          <button className="btn bg-secondary-500 text-white w-[100px]">Pay</button>
+          {/* Make Payment button */}
+          {cart.length ? (
+            <Link to={`/dashboard/payment`}>
+              <button className="btn btn-primary text-white w-[100px]">Checkout</button>
+            </Link>
+          ) : (
+            <button disabled className="btn btn-primary  text-white w-[100px]">
+              Checkout
+            </button>
+          )}
         </div>
 
         {/* Cart Table */}
         <div className="overflow-x-auto mt-8">
           <table className="table rounded-tl-2xl rounded-tr-2xl overflow-hidden">
             {/* head */}
-            <thead className="bg-secondary-500 text-white h-14 py-5">
+            <thead className="bg-theme text-white h-14 py-5">
               <tr className="uppercase">
                 <th></th>
                 <th>Item Image</th>

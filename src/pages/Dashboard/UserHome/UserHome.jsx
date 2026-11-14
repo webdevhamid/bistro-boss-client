@@ -1,7 +1,13 @@
+import useAuth from "../../../hooks/useAuth";
+
 const UserHome = () => {
+  const { user } = useAuth();
+  const userFirstName = user?.displayName.split(" ")[0];
   return (
     <div>
-      <h3 className="text-3xl">User Home</h3>
+      <h3 className="text-3xl font-medium">
+        Welcome Back, <span>{userFirstName}</span>
+      </h3>
     </div>
   );
 };
