@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 
 bistro-dashboard-design.txt
+.vercel

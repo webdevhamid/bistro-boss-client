@@ -2,7 +2,6 @@ import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useEffect, useState } from "react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useCart from "../../../hooks/useCart";
-import useAxiosPublic from "../../../hooks/useAxiosPublic";
 import useAuth from "../../../hooks/useAuth";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
@@ -19,8 +18,7 @@ const CheckoutForm = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
   const [cart, refetch] = useCart();
-  const cartPrice = cart?.reduce((total, item) => total + item.price, 0);
-  const totalPrice = cartPrice.toFixed(2);
+  const totalPrice = cart?.reduce((total, item) => total + item.price, 0);
   const navigate = useNavigate();
 
   // const fetchPaymentIntent = async () => {

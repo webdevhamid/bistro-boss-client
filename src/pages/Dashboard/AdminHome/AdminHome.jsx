@@ -5,13 +5,11 @@ import { FaPeopleGroup, FaTruckPickup, FaWallet } from "react-icons/fa6";
 import { TbChefHatFilled } from "react-icons/tb";
 import AdminPieChart from "./../Charts/AdminPieChart";
 import AdminBarChart from "../Charts/AdminBarChart";
-import { useEffect } from "react";
 
 const AdminHome = () => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const userFirstName = user?.displayName.split(" ")[0];
-  const queryClient = useQueryClient();
 
   const { data: adminStats } = useQuery({
     queryKey: ["admin-stats"],
@@ -49,7 +47,7 @@ const AdminHome = () => {
           </div>
           <div>
             {/* Revenue number */}
-            <span className="text-3xl font-bold">${adminStats?.revenue || 0}</span>
+            <span className="text-3xl font-bold">${adminStats?.revenue.toFixed(2) || 0}</span>
             {/* Stat name */}
             <h1 className="text-xl mt-1 font-medium">Revenue</h1>
           </div>
