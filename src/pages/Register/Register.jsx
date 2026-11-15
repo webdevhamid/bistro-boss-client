@@ -24,7 +24,7 @@ const Register = () => {
   const onSubmit = async (data) => {
     try {
       const { name, email, password, photoURL } = data;
-      console.log(name, email, password);
+      // console.log(name, email, password);
 
       // Create a new user
       const { user } = await createUser(email, password);
@@ -42,7 +42,7 @@ const Register = () => {
         };
 
         const { data } = await axiosPublic.post("/users", userData);
-        console.log(data);
+        // console.log(data);
 
         if (data.acknowledged) {
           // Reset register form

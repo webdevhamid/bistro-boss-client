@@ -54,7 +54,7 @@ const AllUsers = () => {
 
     if (result.isConfirmed) {
       const { data } = await axiosSecureInstance.patch(`/users/admin/${id}`);
-      console.log(data);
+      // console.log(data);
 
       if (data.modifiedCount > 0) {
         Swal.fire({
@@ -66,7 +66,7 @@ const AllUsers = () => {
       }
     }
 
-    console.log(id);
+    // console.log(id);
   };
   return (
     <div>

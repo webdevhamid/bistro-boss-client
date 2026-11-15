@@ -89,7 +89,7 @@ const AuthProvider = ({ children }) => {
       setLoading(false);
 
       // Log the current to the console
-      console.log("current user", currentUser);
+      // console.log("current user", currentUser);
     });
     // Cleanup function to stop listening to the changes later (When the component unmounts)
     return () => {

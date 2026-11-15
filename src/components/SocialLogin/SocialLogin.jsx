@@ -21,7 +21,7 @@ const SocialLogin = () => {
     };
     // Save user data to the database
     const result = await axiosPublic.post("/users", userData);
-    console.log(result);
+    // console.log(result);
 
     if (user?.email) {
       toast.success("Logged in successfully!");

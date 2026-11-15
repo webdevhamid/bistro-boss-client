@@ -25,7 +25,7 @@ const AddItems = () => {
   } = useForm();
 
   const onSubmit = async (data) => {
-    console.log(data);
+    // console.log(data);
     setLoading(true);
     // Destructured input names from data object
     const { recipeName, category, price, recipeDetails, image } = data;
@@ -38,7 +38,7 @@ const AddItems = () => {
         "Content-Type": "multipart/form-data",
       },
     });
-    console.log(res.data);
+    // console.log(res.data);
 
     if (res.data.success) {
       // Send the menu item and image url to the server
@@ -51,7 +51,7 @@ const AddItems = () => {
       };
       // Save MenuItem in the DB using POST API Endpoint
       const { data } = await axiosSecure.post("/menu", menuItem);
-      console.log(data);
+      // console.log(data);
 
       if (data.acknowledged) {
         Swal.fire({

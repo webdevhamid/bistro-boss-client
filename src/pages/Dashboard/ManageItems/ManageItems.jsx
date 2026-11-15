@@ -25,7 +25,7 @@ const ManageItems = () => {
 
     if (result.isConfirmed) {
       const { data } = await axiosSecureInstance.delete(`/menu/${id}`);
-      console.log(data);
+      // console.log(data);
 
       if (data.deletedCount === 1) {
         Swal.fire({
@@ -42,7 +42,7 @@ const ManageItems = () => {
   };
 
   const handleUpdateItem = (id) => {
-    console.log(id);
+    // console.log(id);
   };
   return (
     <div>

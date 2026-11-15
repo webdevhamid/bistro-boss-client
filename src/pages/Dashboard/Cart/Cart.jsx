@@ -8,7 +8,7 @@ import { Link } from "react-router";
 
 const Cart = () => {
   const [cart, refetch] = useCart();
-  console.log(cart);
+  // console.log(cart);
   // Calculate total product price
   const total = cart.reduce((sum, item) => sum + item.price, 0);
   const totalPrice = total.toFixed(2);

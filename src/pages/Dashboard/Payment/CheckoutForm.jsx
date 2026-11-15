@@ -39,7 +39,7 @@ const CheckoutForm = () => {
     // fetchPaymentIntent();
   }, [totalPrice]);
 
-  console.log(clientSecret);
+  // console.log(clientSecret);
 
   const handleSubmit = async (event) => {
     // Prevent native form submission
@@ -67,7 +67,7 @@ const CheckoutForm = () => {
       console.log("error", error);
       setErrorMessage(error.message);
     } else {
-      console.log("Payment method", paymentMethod);
+      // console.log("Payment method", paymentMethod);
       setErrorMessage("");
       setLoading(true);
     }
@@ -86,11 +86,11 @@ const CheckoutForm = () => {
     if (confirmError) {
       console.log("Confirm Error", confirmError);
     } else {
-      console.log("Payment intent", paymentIntent);
+      // console.log("Payment intent", paymentIntent);
 
       if (paymentIntent.status === "succeeded") {
         setLoading(false);
-        console.log("Transaction id", paymentIntent.id);
+        // console.log("Transaction id", paymentIntent.id);
         setTransactionId(paymentIntent.id);
 
         // Save the payment details in the database
@@ -106,7 +106,7 @@ const CheckoutForm = () => {
         };
 
         const { data } = await axiosSecure.post("/payments", paymentInfo);
-        console.log("Payment Saved", data);
+        // console.log("Payment Saved", data);
 
         if (data.paymentResult.acknowledged) {
           Swal.fire({

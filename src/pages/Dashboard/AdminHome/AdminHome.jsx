@@ -1,15 +1,17 @@
 import useAuth from "../../../hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxiosSecure from "./../../../hooks/useAxiosSecure";
 import { FaPeopleGroup, FaTruckPickup, FaWallet } from "react-icons/fa6";
 import { TbChefHatFilled } from "react-icons/tb";
 import AdminPieChart from "./../Charts/AdminPieChart";
 import AdminBarChart from "../Charts/AdminBarChart";
+import { useEffect } from "react";
 
 const AdminHome = () => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const userFirstName = user?.displayName.split(" ")[0];
+  const queryClient = useQueryClient();
 
   const { data: adminStats } = useQuery({
     queryKey: ["admin-stats"],
@@ -22,6 +24,8 @@ const AdminHome = () => {
   const chartData = adminStats?.itemStats ?? [];
 
   console.log(adminStats);
+
+  // useEffect(() => {}, [])
 
   const colors = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "red", "pink", "black"];
 

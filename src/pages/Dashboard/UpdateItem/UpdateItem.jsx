@@ -84,10 +84,10 @@ const UpdateItem = () => {
           price: parseFloat(price),
         };
 
-        console.log(updatedMenuItem);
+        // console.log(updatedMenuItem);
 
         const res = await axiosSecure.patch(`/menu/${_id}`, updatedMenuItem);
-        console.log(res);
+        // console.log(res);
 
         if (res?.data?.modifiedCount > 0) {
           Swal.fire({

@@ -14,7 +14,7 @@ const OurShop = () => {
   const categories = ["salads", "pizzas", "soups", "desserts", "drinks", "offered"];
   const initialTabIndex = categories.indexOf(category);
   const [tabIndex, setTabIndex] = useState(initialTabIndex);
-  console.log(initialTabIndex);
+  // console.log(initialTabIndex);
 
   if (loading) {
     return <p>Loading...</p>;
