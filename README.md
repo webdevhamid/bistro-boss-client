@@ -1,250 +1,345 @@
-# Bistro Boss Restaurant
+# Bistro Boss Client
 
-Bistro Boss is a full-stack restaurant website and management system built with React, Express, MongoDB, Firebase Authentication, Stripe, and Tailwind CSS.
+A modern restaurant web application built with React and Vite. Bistro Boss lets customers explore restaurant menu categories, add dishes to a personal cart, complete Stripe payments, and manage their accounts. It also provides an authenticated, role-based dashboard for users and administrators.
 
-Customers can browse the menu, filter dishes by category, add items to a personal cart, complete secure payments, view transaction history, and contact the restaurant. Administrators have a protected dashboard for managing users, menu items, customer roles, and viewing restaurant sales analytics.
-
-> Live client: https://bistro-boss-client-psi.vercel.app  
-> Firebase deployment: https://bistro-boss-25854.web.app
+**Live client:** https://bistro-boss-client-psi.vercel.app  
+**Firebase deployment:** https://bistro-boss-25854.web.app
 
 ## Table of Contents
 
-- [Project Overview](#project-overview)
+- [Overview](#overview)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
+- [Application Architecture](#application-architecture)
 - [User Roles](#user-roles)
-- [API Overview](#api-overview)
-- [Database Collections](#database-collections)
+- [Routing](#routing)
+- [State and Data Management](#state-and-data-management)
+- [Authentication Flow](#authentication-flow)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
-- [Running Locally](#running-locally)
+- [Available Scripts](#available-scripts)
+- [API Integration](#api-integration)
+- [Payment Setup](#payment-setup)
 - [Deployment](#deployment)
-- [Security](#security)
-- [Current Project Status](#current-project-status)
-- [Scripts](#scripts)
+- [Security Considerations](#security-considerations)
+- [Current Implementation Status](#current-implementation-status)
+- [Browser Support](#browser-support)
 - [Contributing](#contributing)
 - [License](#license)
 
-## Project Overview
+## Overview
 
-The application is organized as a two-service monorepo:
+Bistro Boss is a full-featured restaurant frontend developed as a single-page application. The interface includes a promotional landing page, categorized menu and shop experiences, account authentication, a persistent shopping cart, Stripe checkout, payment history, and separate customer and administrator dashboards.
 
-- `Bistro-boss-client` - A Vite-powered React single-page application.
-- `Bistro-boss-server` - An Express REST API connected to MongoDB.
-- `bistro-boss-restaurant-resources` - Design resources, menu data, review data, and landing-page references.
-
-The client communicates with MongoDB only through the API server. Firebase provides identity and authentication, while the server issues short-lived JWT access tokens for protected API operations.
+The client communicates with a separate Express API and stores application data in MongoDB through that API. Firebase handles browser authentication, while JWT access tokens authorize protected API operations.
 
 ## Features
 
-### Public Restaurant Website
+### Public Website
 
-- Responsive landing page with carousel, food categories, chef feature, popular dishes, recommendations, promotions, and testimonials.
-- Dedicated menu page with offered items, desserts, pizza, salads, and soups.
-- Shop page with category tabs for salads, pizzas, soups, desserts, drinks, and offered dishes.
-- Dynamic menu data fetched from MongoDB.
-- Contact form with server-side validation, HTML escaping, honeypot protection, email delivery, and rate limiting.
-- 404 page for unknown routes.
+- Responsive landing page with a homepage carousel.
+- Featured food categories and chef services.
+- Popular dishes and recommended menu sections.
+- Category-specific menu and shop views.
+- Customer testimonials.
+- Restaurant contact page.
+- Custom 404 page.
+- Loading indicators for asynchronous menu and data requests.
 
-### Authentication
+### Menu and Shop
 
-- Email and password registration through Firebase Authentication.
-- Google social login.
-- Password visibility toggle and password strength validation.
-- Form validation with React Hook Form.
-- CAPTCHA validation on the login page.
-- Firebase profile updates for display name and photo URL.
-- Automatic JWT creation after authentication.
-- Protected dashboard routes for signed-in users.
-- Automatic logout and login redirect when secured API requests return `401` or `403`.
+- Loads menu items through TanStack React Query.
+- Filters dishes into offered items, desserts, pizza, salad, soup, and drinks.
+- Provides dedicated menu category sections.
+- Uses tabs for switching between shop categories.
+- Supports category-specific routes such as `/our-shop/salads`.
+- Displays item image, name, description, and price.
 
 ### Shopping Cart
 
-- Add menu items to the authenticated user's cart.
-- Cart quantity and total price calculation.
-- Remove items with confirmation prompts.
-- Automatic React Query cache refresh after cart changes.
-- Login redirection for unauthenticated cart actions.
+- Adds authenticated users' selected dishes to MongoDB through the API.
+- Keeps cart data associated with the logged-in email.
+- Calculates the number of items and total price.
+- Removes individual cart items with a confirmation dialog.
+- Updates the cart badge and view immediately through React Query refetching.
+- Redirects unauthenticated users to login before adding cart items.
 
-### Payments
+### Authentication
 
-- Stripe Elements card payment form.
-- Server-generated Stripe PaymentIntent and client secret.
-- Payment amount calculated in cents from the cart total.
-- Transaction details stored in MongoDB.
-- Cart cleanup after successful payment.
-- Customer payment history with transaction IDs, dates, prices, and status.
-- Stripe and SweetAlert2 integration for payment feedback.
+- Email and password registration.
+- Email/password login.
+- Google social login.
+- Firebase user profile updates with name and photo URL.
+- Password visibility controls.
+- React Hook Form validation.
+- Password strength requirements.
+- Login CAPTCHA validation.
+- Password reset or email verification hooks prepared in the authentication provider.
+- Automatic JWT retrieval after Firebase authentication.
 
-### Admin Dashboard
+### Customer Dashboard
 
-- Admin-only route protection on the client and server.
-- Revenue, customer, menu item, and order counters.
-- MongoDB aggregation for category-based sales quantity and revenue.
-- Recharts bar and pie chart visualizations.
-- Add, edit, and delete menu items.
-- Menu image upload through the ImgBB API.
-- View, delete, and promote users to the admin role.
-- Placeholder sections are available for future booking and order-management workflows.
+- Personalized dashboard home page.
+- Shopping cart management.
+- Stripe checkout.
+- Payment history.
+- Reservation route.
+- Review route.
+- Booking route.
+- Shared dashboard navigation and logout control.
+
+### Administrator Dashboard
+
+- Role-based access to all admin pages.
+- Sales summary for revenue, customers, menu items, and orders.
+- MongoDB-backed category analytics displayed with bar and pie charts.
+- Add menu items with recipe details, category, price, and an ImgBB-hosted image.
+- Edit existing menu items.
+- Delete menu items with confirmation.
+- View all registered users.
+- Promote regular users to administrator role.
+- Delete registered users.
+- Reserved areas for managing bookings and orders.
+
+### Forms and Feedback
+
+- Form validation with React Hook Form.
+- Success, warning, and confirmation dialogs with SweetAlert2.
+- Toast notifications with React Hot Toast.
+- Loading spinner components.
+- Responsive data tables.
+- Axios 401 and 403 handling with automatic logout and login redirection.
 
 ## Technology Stack
 
-### Frontend
+| Technology | Purpose |
+| --- | --- |
+| React 19 | Component-based user interface |
+| Vite 7 | Development server and optimized builds |
+| React Router 7 | Public, authentication, and dashboard routing |
+| Tailwind CSS 4 | Utility-first responsive styling |
+| daisyUI 5 | UI components and theme utilities |
+| TanStack React Query 5 | Server-state caching, loading states, and refetching |
+| Axios | API requests and request/response interceptors |
+| Firebase Authentication | Email/password and Google authentication |
+| React Hook Form | Form validation and state management |
+| Stripe React / Stripe.js | Secure payment form and card confirmation |
+| Recharts | Administrator bar and pie charts |
+| Swiper | Carousel support |
+| React Responsive Carousel | Homepage image carousel |
+| React Tabs | Category tab navigation |
+| React Simple CAPTCHA | Login CAPTCHA |
+| SweetAlert2 | Confirmation and success dialogs |
+| React Hot Toast | Toast notifications |
+| React Icons | Interface icon library |
+| date-fns | Payment date formatting |
 
-| Technology                | Purpose                                       |
-| ------------------------- | --------------------------------------------- |
-| React 19                  | Component-based user interface                |
-| Vite 7                    | Development server and production bundling    |
-| React Router 7            | Public, authentication, and dashboard routing |
-| Tailwind CSS 4            | Utility-first styling                         |
-| daisyUI 5                 | Reusable UI components and themes             |
-| TanStack React Query 5    | Server-state caching and refetching           |
-| Axios                     | HTTP API requests and interceptors            |
-| Firebase Authentication   | Email/password and Google login               |
-| React Hook Form           | Registration, login, and item form handling   |
-| Stripe React / Stripe.js  | Secure card payment UI                        |
-| Recharts                  | Admin analytics charts                        |
-| Swiper and React Carousel | Homepage carousels                            |
-| React Tabs                | Menu category tabs                            |
-| SweetAlert2               | Confirmation dialogs and action notifications |
-| React Hot Toast           | Toast notifications                           |
-| React Simple CAPTCHA      | Login CAPTCHA                                 |
-| react-icons               | Interface icons                               |
-| date-fns                  | Payment date formatting                       |
-
-### Backend
-
-| Technology             | Purpose                                    |
-| ---------------------- | ------------------------------------------ |
-| Node.js                | Backend runtime                            |
-| Express 5              | REST API server                            |
-| MongoDB Node.js Driver | Database operations and aggregation        |
-| JSON Web Token         | Short-lived API access tokens              |
-| Stripe Node SDK        | PaymentIntent creation                     |
-| Nodemailer             | Gmail SMTP contact delivery                |
-| Resend                 | Configured transactional email integration |
-| express-rate-limit     | Contact-form abuse protection              |
-| CORS                   | Allowed-origin enforcement                 |
-| dotenv                 | Environment variable loading               |
-
-### Infrastructure
-
-- MongoDB Atlas for application data.
-- Firebase Hosting for the client deployment.
-- Vercel configuration is included for client and server deployments.
-- ImgBB for restaurant menu image hosting.
-
-## Architecture
+## Application Architecture
 
 ```text
 Browser
   |
-  | Public pages and dashboard UI
   v
-React + Vite + Firebase Auth
+React SPA
   |
-  | Axios HTTP requests
-  | Authorization: Bearer <JWT>
-  v
-Express REST API
+  +--> Firebase Authentication
   |
-  +--> MongoDB (menu, users, carts, payments, reviews)
-  +--> Stripe (PaymentIntents)
-  +--> Gmail SMTP / Resend (email)
-  +--> ImgBB (menu image uploads)
+  +--> Axios Public Client
+  |      |
+  |      +--> Menu
+  |      +--> Registration
+  |      +--> ImgBB image uploads
+  |
+  +--> Axios Secure Client
+         |
+         +--> JWT Bearer token
+         +--> Cart operations
+         +--> Payment operations
+         +--> Payment history
+         +--> Protected admin operations
+         |
+         v
+  Express API
+         |
+         +--> MongoDB
+         +--> Stripe
+         +--> Email providers
 ```
 
-Authentication is split across Firebase and the API:
-
-1. Firebase verifies the user's identity.
-2. The client sends the user's email to `/jwt`.
-3. The server signs a one-hour JWT.
-4. The client stores the JWT in `localStorage`.
-5. Axios secure requests attach the JWT as a Bearer token.
-6. Protected server routes verify the token and optionally verify the user's `admin` role.
+The application uses React Context for authentication state and React Query for server state. Axios instances separate public endpoints from secured endpoints with a JWT request interceptor.
 
 ## User Roles
 
 ### Customer
 
-Customers can register or log in, browse public menu content, add dishes to a cart, make payments, and view their payment history.
+- Browse public menu content.
+- Register or log in.
+- Add menu items to the cart.
+- Checkout through Stripe.
+- View payment history.
+- Access customer dashboard routes.
 
-### Admin
+### Administrator
 
-Administrators have all customer access plus the admin dashboard, menu CRUD, user management, role promotion, and sales analytics. The role is stored in the MongoDB `users` collection and rechecked by the server for protected operations.
+- Access the admin dashboard.
+- Manage menu items.
+- Manage registered users.
+- Promote users to administrator.
+- View revenue and order analytics.
+- Access future booking and order management workflows.
 
-## API Overview
+The admin role is read from MongoDB by the `useAdmin` hook and must also be verified by the backend for protected operations.
 
-Base URL in local development: `http://localhost:3000`
+## Routing
 
-| Method   | Endpoint                 | Access        | Purpose                                           |
-| -------- | ------------------------ | ------------- | ------------------------------------------------- |
-| `GET`    | `/`                      | Public        | API health message                                |
-| `POST`   | `/jwt`                   | Public        | Create a signed JWT                               |
-| `POST`   | `/users`                 | Public        | Register a user in MongoDB                        |
-| `GET`    | `/users`                 | Admin         | List all users                                    |
-| `DELETE` | `/users/:id`             | Admin         | Delete a user                                     |
-| `GET`    | `/users/admin/:email`    | Authenticated | Check whether a user is an admin                  |
-| `PATCH`  | `/users/admin/:id`       | Admin         | Promote a user to admin                           |
-| `GET`    | `/menu`                  | Public        | Retrieve all menu items                           |
-| `POST`   | `/menu`                  | Admin         | Add a menu item                                   |
-| `GET`    | `/menu/:id`              | Public        | Retrieve one menu item                            |
-| `PATCH`  | `/menu/:id`              | Admin         | Update a menu item                                |
-| `DELETE` | `/menu/:id`              | Admin         | Delete a menu item                                |
-| `GET`    | `/carts?email=:email`    | Public\*      | Retrieve a user's cart                            |
-| `POST`   | `/carts`                 | Public\*      | Add an item to a cart                             |
-| `DELETE` | `/carts/:id`             | Public\*      | Remove a cart item                                |
-| `POST`   | `/create-payment-intent` | Public\*      | Create a Stripe PaymentIntent                     |
-| `POST`   | `/payments`              | Public\*      | Save payment and clear cart items                 |
-| `GET`    | `/payments/:email`       | Authenticated | Retrieve a user's payment history                 |
-| `GET`    | `/admin-stats`           | Admin         | Retrieve dashboard metrics and category analytics |
-| `POST`   | `/send-email`            | Public        | Submit the validated contact form                 |
+The application uses `createBrowserRouter` from React Router.
 
-`*` Cart and checkout routes are used by the authenticated frontend, but some of these route handlers should be hardened with JWT verification and ownership checks before production use.
+### Public Routes
 
-## Database Collections
+| Route | Purpose |
+| --- | --- |
+| `/` | Main homepage |
+| `/our-menu` | Full restaurant menu |
+| `/our-shop/:category` | Category-based shop |
+| `/contact-us` | Contact page |
+| `/auth/login` | Login |
+| `/auth/register` | Registration |
+| `*` | Error/404 page |
 
-The MongoDB database name is `bistroDB`.
+### Protected Dashboard Routes
 
-| Collection | Typical fields                                                                           |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `menu`     | `_id`, `name`, `recipe`, `image`, `category`, `price`                                    |
-| `users`    | `_id`, `name`, `email`, `photoURL`, `role`                                               |
-| `carts`    | `_id`, `itemId`, `userEmail`, `recipeName`, `recipe`, `image`, `price`                   |
-| `payments` | `_id`, `email`, `name`, `transactionId`, `price`, `date`, `cartIds`, `menuIds`, `status` |
-| `reviews`  | Customer review documents when the review workflow is implemented                        |
+| Route | Customer feature |
+| --- | --- |
+| `/dashboard/userHome` | User dashboard |
+| `/dashboard/cart` | Shopping cart |
+| `/dashboard/payment` | Stripe checkout |
+| `/dashboard/paymentHistory` | Transaction history |
+| `/dashboard/reservation` | Reservation interface |
+| `/dashboard/addReview` | Review interface |
+| `/dashboard/myBookings` | User bookings |
+
+### Admin Routes
+
+| Route | Administrator feature |
+| --- | --- |
+| `/dashboard/adminHome` | Sales metrics and charts |
+| `/dashboard/addItems` | Add menu item |
+| `/dashboard/manageItems` | View, edit, and delete menu items |
+| `/dashboard/updateItem/:itemId` | Update a menu item |
+| `/dashboard/allUsers` | Manage users and roles |
+| `/dashboard/manageOrders` | Order management |
+| `/dashboard/manageBookings` | Booking management |
+
+The dashboard layout is wrapped in `PrivateRoute`. Admin routes are additionally wrapped in `AdminRoute`.
+
+## State and Data Management
+
+### Authentication Context
+
+`AuthProvider` initializes Firebase authentication and exposes:
+
+- `user`
+- `loading`
+- `createUser`
+- `signInUser`
+- `logoutUser`
+- `handleGoogleSignIn`
+- `updateUserProfile`
+- `verifyEmail`
+
+### TanStack React Query
+
+React Query manages:
+
+- The menu cache.
+- The authenticated user's cart.
+- User lists.
+- Payment history.
+- Administrator statistics.
+
+Mutating operations explicitly refetch or invalidate related queries when data changes.
+
+### Custom Hooks
+
+- `useAuth` - Accesses authentication context.
+- `useAdmin` - Checks the current user's admin role.
+- `useMenu` - Loads and refetches menu items.
+- `useCart` - Loads the signed-in user's cart.
+- `useAxiosPublic` - Provides the public API client.
+- `useAxiosSecure` - Adds JWT headers and handles authorization failures.
+
+## Authentication Flow
+
+1. Firebase creates or identifies the user.
+2. The authentication provider receives the Firebase user state.
+3. The client sends the user's email to the API `/jwt` endpoint.
+4. The API returns a signed access token.
+5. The token is stored in `localStorage`.
+6. `useAxiosSecure` adds the token to every secured request.
+7. Protected API routes verify the token and, where required, the admin role.
+8. If the API returns `401` or `403`, the client logs the user out and redirects to login.
 
 ## Project Structure
 
 ```text
-bistro-boss/
-|-- Bistro-boss-client/
-|   |-- public/
-|   |-- src/
-|   |   |-- assets/
-|   |   |-- components/
-|   |   |-- firebase/
-|   |   |-- hooks/
-|   |   |-- layouts/
-|   |   |-- pages/
-|   |   |-- providers/
-|   |   `-- routes/
-|   |-- .env.local
-|   |-- firebase.json
-|   |-- vite.config.js
-|   `-- package.json
-|-- Bistro-boss-server/
-|   |-- index.js
-|   |-- .env
-|   |-- vercel.json
-|   `-- package.json
-|-- bistro-boss-restaurant-resources/
-|   |-- menu.json
-|   |-- reviews.json
-|   `-- landing-structure.png
-`-- README.md
+Bistro-boss-client/
+|-- public/
+|-- src/
+|   |-- assets/                 # Images and static visual assets
+|   |-- components/
+|   |   |-- CallUs/
+|   |   |-- FeaturedMenu/
+|   |   |-- FeaturedTitle/
+|   |   |-- FoodCard/
+|   |   |-- FoodCategory/
+|   |   |-- Footer/
+|   |   |-- Hero/
+|   |   |-- MenuCategory/
+|   |   |-- Navbar/
+|   |   |-- OrderTab/
+|   |   |-- RecommendedMenu/
+|   |   |-- SocialLogin/
+|   |   |-- Spinner/
+|   |   `-- Testimonials/
+|   |-- firebase/
+|   |   `-- firebase.config.js
+|   |-- hooks/
+|   |   |-- useAdmin.jsx
+|   |   |-- useAuth.jsx
+|   |   |-- useAxiosPublic.jsx
+|   |   |-- useAxiosSecure.jsx
+|   |   |-- useCart.jsx
+|   |   `-- useMenu.jsx
+|   |-- layouts/
+|   |   |-- AuthLayout.jsx
+|   |   |-- DashboardLayout.jsx
+|   |   `-- MainLayout.jsx
+|   |-- pages/
+|   |   |-- ContactUs/
+|   |   |-- Dashboard/
+|   |   |-- ErrorPage/
+|   |   |-- Home/
+|   |   |-- Login/
+|   |   |-- OurMenu/
+|   |   |-- OurShop/
+|   |   `-- Register/
+|   |-- providers/
+|   |   |-- AuthContext.jsx
+|   |   `-- AuthProvider.jsx
+|   |-- routes/
+|   |   |-- AdminRoute.jsx
+|   |   |-- PrivateRoute.jsx
+|   |   `-- Router.jsx
+|   |-- App.css
+|   |-- index.css
+|   `-- main.jsx
+|-- .env.local
+|-- firebase.json
+|-- index.html
+|-- package.json
+|-- vite.config.js
+`-- vercel.json
 ```
 
 ## Getting Started
@@ -253,15 +348,39 @@ bistro-boss/
 
 - Node.js 18 or newer
 - npm
-- MongoDB Atlas account or local MongoDB instance
+- A running Bistro Boss API
 - Firebase project
-- Stripe test account
+- Stripe account
 - ImgBB API key
-- SMTP credentials or an email provider API key
+
+### Installation
+
+```bash
+cd Bistro-boss-client
+npm install
+```
+
+### Configure the Environment
+
+Create or update `.env.local` using the variables described below.
+
+### Run the Development Server
+
+```bash
+npm run dev
+```
+
+Vite normally starts the application at:
+
+```text
+http://localhost:5173
+```
+
+Make sure the API is running and that `VITE_BASE_API_URL` points to the correct server URL.
 
 ## Environment Variables
 
-### Client: `Bistro-boss-client/.env.local`
+Create `Bistro-boss-client/.env.local`:
 
 ```env
 VITE_apiKey=
@@ -270,162 +389,311 @@ VITE_projectId=
 VITE_storageBucket=
 VITE_messagingSenderId=
 VITE_appId=
+
 VITE_BASE_API_URL=http://localhost:3000
 VITE_IMAGE_HOSTING_KEY=
 VITE_PAYMENT_GATEWAY_PK=
 ```
 
-### Server: `Bistro-boss-server/.env`
+### Variable Details
 
-```env
-PORT=3000
-DB_USER=
-DB_PASS=
-JWT_SECRET=
-STRIPE_SECRET_KEY=
-MAIL_USER=
-MAIL_PASS=
-CONTACT_RECEIVER=
-CLIENT_URL=http://localhost:5173
-RESEND_API_KEY=
-```
+| Variable | Purpose |
+| --- | --- |
+| `VITE_apiKey` | Firebase web API key |
+| `VITE_authDomain` | Firebase authentication domain |
+| `VITE_projectId` | Firebase project ID |
+| `VITE_storageBucket` | Firebase storage bucket |
+| `VITE_messagingSenderId` | Firebase messaging sender ID |
+| `VITE_appId` | Firebase web app ID |
+| `VITE_BASE_API_URL` | Express API base URL |
+| `VITE_IMAGE_HOSTING_KEY` | ImgBB API key for menu images |
+| `VITE_PAYMENT_GATEWAY_PK` | Stripe publishable test or live key |
 
-Never commit real credentials. Rotate keys if an environment file or repository has ever exposed secret values.
+Do not store Stripe secret keys or server credentials in the client environment. Vite exposes every `VITE_` variable to browser code.
 
-## Running Locally
-
-### 1. Clone the repository
+## Available Scripts
 
 ```bash
-git clone <repository-url>
-cd bistro-boss
-```
-
-### 2. Configure and start the API
-
-```bash
-cd Bistro-boss-server
-npm install
-npm start
-```
-
-The API should listen on `http://localhost:3000`.
-
-### 3. Configure and start the client
-
-Open a second terminal:
-
-```bash
-cd Bistro-boss-client
-npm install
-npm run dev
-```
-
-Vite commonly serves the client at `http://localhost:5173`.
-
-### 4. Create an admin
-
-1. Register a user through the application.
-2. Open MongoDB and find the user's document in `bistroDB.users`.
-3. Set `role` to `admin`.
-4. Refresh or log in again to load the role-specific dashboard.
-
-The server accepts `JWT_SECRET` values when creating and verifying tokens. Use a strong random secret in every deployed environment.
-
-## Deployment
-
-The repository includes `vercel.json` files for both applications and `firebase.json` for Firebase Hosting in the client.
-
-Before deploying:
-
-- Replace local API and client URLs with production URLs.
-- Add all environment variables to the hosting provider.
-- Restrict CORS to trusted production and local origins.
-- Add the Firebase authorized domain to the Firebase project.
-- Configure the production MongoDB database and network access.
-- Replace Stripe test keys with the intended test or live keys.
-- Configure the server's payment, email, and SMTP credentials.
-
-Client build command:
-
-```bash
-cd Bistro-boss-client
-npm run build
-npm run preview
-```
-
-The generated production files are written to `Bistro-boss-client/dist`.
-
-## Security
-
-The project includes several security and reliability measures:
-
-- Firebase identity authentication.
-- JWT-protected API operations.
-- Server-side admin role verification.
-- 401/403 response interception on the client.
-- CAPTCHA and form validation on account login.
-- Contact-form input validation and HTML escaping.
-- Honeypot detection for automated contact submissions.
-- Contact endpoint rate limiting.
-- Stripe PaymentIntents instead of trusting browser-side payment totals.
-
-Before production launch, recommended hardening includes:
-
-- Restricting cart and payment routes with JWT and user-ownership checks.
-- Using Stripe metadata, webhooks, and server-side order verification.
-- Moving from `localStorage` JWT storage to a safer session strategy if supported.
-- Replacing the hardcoded payment receipt recipient with the authenticated customer or a verified business sender.
-- Applying server-side validation for every menu, cart, payment, and contact payload.
-- Returning consistent JSON error responses.
-- Limiting MongoDB and API network exposure.
-- Removing debug logging and commented development code.
-
-## Current Project Status
-
-The core menu, authentication, cart, payment, user management, menu administration, and analytics workflows are implemented.
-
-The following dashboard routes exist in the current codebase but are still placeholders and can be extended with MongoDB collections and API routes:
-
-- Reservation / table booking
-- Add review
-- My bookings
-- Manage bookings
-- Manage orders
-
-The review API and booking API are not currently implemented in `Bistro-boss-server/index.js`.
-
-## Scripts
-
-### Client
-
-```bash
-npm run dev      # Start Vite development server
-npm run build    # Build production assets
-npm run preview  # Preview the production build
+npm run dev      # Start the Vite development server
+npm run build    # Create the production build
+npm run preview  # Preview the production build locally
 npm run lint     # Run ESLint
 ```
 
-### Server
+The production build is written to the `dist` directory.
 
-```bash
-npm start        # Start Express with Node.js
-npm run dev      # Start with nodemon, if configured in your shell
+## API Integration
+
+The client connects to an Express REST API through `VITE_BASE_API_URL`. Local development uses `http://localhost:3000`, while a deployed environment must use the deployed API origin.
+
+The client separates API traffic into public and secure Axios instances.
+
+### Public API Client
+
+Used for operations that do not require the application's JWT:
+
+```js
+const axiosPublic = axios.create({
+  baseURL: import.meta.env.VITE_BASE_API_URL,
+});
 ```
 
-The server package currently does not include an automated test suite. Add unit and integration tests for authentication, authorization, cart ownership, payment verification, menu CRUD, and contact-form validation before release.
+Typical uses include menu retrieval, user registration, JWT creation, and ImgBB image uploads.
+
+### Secure API Client
+
+Used for authenticated and administrator operations. The secure Axios instance reads the JWT from `localStorage` and adds it to every request:
+
+```http
+Authorization: Bearer <access-token>
+```
+
+The response interceptor logs out the user and redirects to `/auth/login` when the API returns `401 Unauthorized` or `403 Forbidden`.
+
+### Authorization Levels
+
+| Level | Meaning |
+| --- | --- |
+| Public | No application JWT is required |
+| Authenticated | Requires a valid JWT in the `Authorization` header |
+| Admin | Requires a valid JWT and an admin role in MongoDB |
+
+The API verifies admin access in middleware and also checks the authenticated email for user-specific payment history requests.
+
+## API Overview
+
+All request and response bodies use JSON unless the endpoint is uploading a multipart image file.
+
+| Method | Endpoint | Access | Client use and response |
+| --- | --- | --- | --- |
+| `GET` | `/` | Public | Returns an API health message. |
+| `POST` | `/jwt` | Public | Accepts `{ email }` and returns `{ token }` for an approximately one-hour session. |
+| `POST` | `/users` | Public | Stores a new Firebase user. Returns MongoDB insert metadata or a duplicate-user message. |
+| `GET` | `/users` | Admin | Returns an array of registered user documents. |
+| `DELETE` | `/users/:id` | Admin | Deletes a MongoDB user by document ID. Returns MongoDB delete metadata. |
+| `GET` | `/users/admin/:email` | Authenticated | Verifies that the requested email matches the JWT, then returns `{ isAdmin }`. |
+| `PATCH` | `/users/admin/:id` | Admin | Sets a user's `role` to `"admin"` and returns MongoDB update metadata. |
+| `GET` | `/menu` | Public | Returns the menu collection ordered from newest to oldest. |
+| `POST` | `/menu` | Admin | Inserts a menu item and returns MongoDB insert metadata. |
+| `GET` | `/menu/:id` | Public | Returns one menu item by MongoDB document ID. |
+| `PATCH` | `/menu/:id` | Admin | Updates name, recipe, image, category, and price for one menu item. |
+| `DELETE` | `/menu/:id` | Admin | Deletes one menu item and returns MongoDB delete metadata. |
+| `GET` | `/carts?email=:email` | Public in the current implementation | Returns cart documents for the supplied user email. |
+| `POST` | `/carts` | Public in the current implementation | Inserts a cart item and returns MongoDB insert metadata. |
+| `DELETE` | `/carts/:id` | Public in the current implementation | Deletes a cart document and returns MongoDB delete metadata. |
+| `POST` | `/create-payment-intent` | Public in the current implementation | Accepts `{ price }`, converts it to cents, and returns `{ clientSecret }`. |
+| `POST` | `/payments` | Public in the current implementation | Stores payment details, removes the associated cart documents, and returns payment and deletion metadata. |
+| `GET` | `/payments/:email` | Authenticated | Returns payment history for the JWT-verified user. |
+| `GET` | `/admin-stats` | Admin | Returns user count, menu count, order count, total revenue, and category sales analytics. |
+| `POST` | `/send-email` | Public | Validates a contact payload, applies rate limiting, and sends a contact email. |
+
+### Common Request Payloads
+
+**Create an access token**
+
+```json
+{
+  "email": "customer@example.com"
+}
+```
+
+**Register a user**
+
+```json
+{
+  "name": "Customer Name",
+  "email": "customer@example.com",
+  "photoURL": "https://example.com/profile.jpg",
+  "role": "user"
+}
+```
+
+**Create or update a menu item**
+
+```json
+{
+  "name": "Truffle Pizza",
+  "recipe": "A description of the recipe",
+  "image": "https://example.com/menu-item.jpg",
+  "category": "pizza",
+  "price": 18.99
+}
+```
+
+**Add a cart item**
+
+```json
+{
+  "itemId": "mongo-menu-document-id",
+  "userEmail": "customer@example.com",
+  "recipeName": "Truffle Pizza",
+  "recipe": "A description of the recipe",
+  "image": "https://example.com/menu-item.jpg",
+  "price": 18.99
+}
+```
+
+**Create a Stripe payment**
+
+```json
+{
+  "price": 37.98
+}
+```
+
+**Save a completed payment**
+
+```json
+{
+  "email": "customer@example.com",
+  "name": "Customer Name",
+  "transactionId": "pi_stripe_transaction_id",
+  "price": 37.98,
+  "date": "2026-11-27T01:56:08.037Z",
+  "cartIds": ["mongo-cart-document-id"],
+  "menuIds": ["mongo-menu-document-id"],
+  "status": "pending"
+}
+```
+
+**Send a contact message**
+
+```json
+{
+  "name": "Customer Name",
+  "email": "customer@example.com",
+  "message": "Hello, I would like to make an enquiry.",
+  "website": ""
+}
+```
+
+### Expected API Errors
+
+| Status | Meaning |
+| --- | --- |
+| `400` | Invalid request payload or invalid MongoDB object ID |
+| `401` | Missing or invalid authentication header |
+| `403` | Valid authentication, but insufficient permissions or email mismatch |
+| `429` | Contact message rate limit exceeded |
+| `500` | Email, Stripe, or server operation failure |
+
+> Before production deployment, cart, payment-intent, and payment-record routes should use JWT verification and ownership checks. The current implementation marks these routes as public or uses client-side authentication, while several protected user, menu, payment-history, and analytics routes already enforce server-side authorization.
+
+## Payment Setup
+
+The client uses Stripe Elements and the Stripe React package.
+
+1. Add the Stripe publishable key to `VITE_PAYMENT_GATEWAY_PK`.
+2. Wrap the checkout form with `Elements` and pass `loadStripe(...)`.
+3. Load the cart total.
+4. Ask the API to create a Stripe PaymentIntent.
+5. Use `confirmCardPayment` with the returned `clientSecret`.
+6. Save the transaction through the `/payments` endpoint.
+7. Refetch the cart after successful payment.
+8. Redirect the customer to payment history.
+
+Use Stripe test card details and test keys while developing.
+
+## Deployment
+
+The project includes:
+
+- `firebase.json` for Firebase Hosting configuration.
+- `vercel.json` for Vercel deployment configuration.
+
+### Vercel
+
+```bash
+npm run build
+```
+
+Configure the production environment variables in the Vercel project and set `VITE_BASE_API_URL` to the deployed Express API.
+
+### Firebase Hosting
+
+```bash
+npm run build
+firebase deploy
+```
+
+Before deployment:
+
+- Build the latest client changes.
+- Configure production Firebase domains.
+- Use a production or test-specific API URL.
+- Configure environment variables in the hosting provider.
+- Replace local CORS origins with deployed origins.
+- Ensure the Firebase authentication authorized domain is configured.
+
+## Security Considerations
+
+The client currently implements:
+
+- Firebase authentication.
+- CAPTCHA validation on login.
+- Password-strength validation.
+- JWT Bearer request headers.
+- Automatic secure-route logout on `401` or `403`.
+- Route guards for private and admin areas.
+- Confirmation dialogs for destructive actions.
+- Stripe-hosted card field collection.
+
+Before production:
+
+- Treat `localStorage` JWT storage as XSS-sensitive and consider a stronger session strategy.
+- Verify every admin operation on the API rather than relying only on route guards.
+- Verify cart ownership and payment ownership in the API.
+- Validate all form and API payloads on the server.
+- Avoid exposing secret keys in `VITE_` variables.
+- Confirm that Stripe webhooks and server-side PaymentIntent verification are implemented.
+- Remove development console logging.
+- Complete the placeholder reservation, review, booking, and order workflows.
+
+## Current Implementation Status
+
+Implemented in the client:
+
+- Public landing page.
+- Menu and category shop.
+- Firebase authentication.
+- Google login.
+- Customer cart.
+- Stripe checkout.
+- Payment history.
+- Protected dashboard navigation.
+- Admin dashboard analytics.
+- Menu CRUD interface.
+- User list and role management.
+
+Placeholder routes remain for:
+
+- Reservations.
+- Review submission.
+- My bookings.
+- Booking management.
+- Order management.
+
+These placeholders should be connected to API endpoints and database collections before a complete production release.
+
+## Browser Support
+
+The project uses modern JavaScript and browser APIs through Vite and React 19. It is suitable for current releases of:
+
+- Google Chrome
+- Microsoft Edge
+- Mozilla Firefox
+- Safari
 
 ## Contributing
 
-Contributions are welcome.
-
 1. Fork the repository.
-2. Create a descriptive feature branch.
-3. Keep client and server changes focused.
-4. Add or update environment documentation.
-5. Run lint and production build checks.
-6. Open a pull request with a clear summary and test plan.
+2. Create a feature branch.
+3. Follow the existing component, hook, and routing conventions.
+4. Keep API behavior documented in this README.
+5. Run `npm run lint`.
+6. Run `npm run build`.
+7. Open a pull request with a clear summary and testing notes.
 
 ## License
 
-No license is currently declared in the repository. Add a `LICENSE` file if the project is intended for open-source distribution.
+No license is currently declared in this repository. Add a `LICENSE` file if the project is intended for open-source distribution.
